@@ -1,0 +1,30 @@
+# 1. Total event volume
+index=main sourcetype="DNS Sample Logs"
+| stats count AS total_events
+
+# 2. Top source IPs
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)"
+| stats count AS events by src_ip
+| sort - events
+| head 20
+
+# 3. Top DNS query names and query types
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| stats count AS requests by query qtype_name
+| sort - requests
+| head 30
+
+# 4. Target host destination and query-type summary
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| where src_ip="10.10.117.210"
+| stats count AS requests dc(dest_ip) AS unique_destinations values(qtype_name) AS query_types by dest_ip
+| sort - requests
+
+# 5. DNS query type distribution
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| stats count AS requests by qtype qtype_name
+| sort - requests
