@@ -27,19 +27,19 @@ The original Zeek timestamps are from 2012. In this lab, Splunk's `_time` reflec
 ## Investigation Screenshots
 The following screenshots provide visual evidence of the searches and findings documented in this investigation.
 
-1. DNS Source IP Analysis
+1. DNS Source IP Analysis: 
 ![DNS source IPs](screenshots/Splunk DNS source IPs.png)
-2. DNS Query Distribution
+2. DNS Query Distribution: 
 ![DNS query distribution](screenshots/Splunk DNS query distribution.png)
-3. UDP/137 Activity Timeline
+3. UDP/137 Activity Timeline: 
 ![UDP 137 timeline](screenshots/Splunk UDP:137 timeline.png)
-4. UDP/137 Destination Breakdown
+4. UDP/137 Destination Breakdown: 
 ![UDP 137 destinations](screenshots/Splunk UDP:137 destinations.png)
-5. Raw Suspicious Events
+5. Raw Suspicious Events: 
 ![Raw suspicious events](screenshots/Splunk Raw suspicious events.png)
-6. DNS Service Fingerprinting
+6. DNS Service Fingerprinting: 
 ![DNS fingerprinting](screenshots/Splunk DNS fingerprinting.png)
-7. DNS Fingerprinting — Additional Evidence
+7. DNS Fingerprinting — Additional Evidence: 
 ![DNS fingerprinting additional evidence](screenshots/Splunk DNS fingerprinting pt.2.png)
 
 ## Key outcome
