@@ -24,6 +24,24 @@ This project demonstrates a structured DNS investigation workflow: ingesting and
 
 The original Zeek timestamps are from 2012. In this lab, Splunk's `_time` reflects ingestion time, so the SPL extracts the original timestamp into `zeek_ts` and converts it to `event_time` when timeline analysis is required.
 
+## Investigation Screenshots
+The following screenshots provide visual evidence of the searches and findings documented in this investigation.
+
+1. DNS Source IP Analysis
+![DNS source IPs](screenshots/Splunk DNS source IPs.png)
+2. DNS Query Distribution
+![DNS query distribution](screenshots/Splunk DNS query distribution.png)
+3. UDP/137 Activity Timeline
+![UDP 137 timeline](screenshots/Splunk UDP:137 timeline.png)
+4. UDP/137 Destination Breakdown
+![UDP 137 destinations](screenshots/Splunk UDP:137 destinations.png)
+5. Raw Suspicious Events
+![Raw suspicious events](screenshots/Splunk Raw suspicious events.png)
+6. DNS Service Fingerprinting
+![DNS fingerprinting](screenshots/Splunk DNS fingerprinting.png)
+7. DNS Fingerprinting — Additional Evidence
+![DNS fingerprinting additional evidence](screenshots/Splunk DNS fingerprinting pt.2.png)
+
 ## Key outcome
 
 The investigation identified elevated DNS activity, repeated wildcard/null-byte requests over UDP/137 from two IPv6 sources, and successful `version.bind` queries that disclosed DNS service-identifying strings. These observations warrant validation, but the available DNS logs alone do not establish compromise, malware execution, DNS tunneling, or data exfiltration.
