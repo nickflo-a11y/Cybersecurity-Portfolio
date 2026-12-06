@@ -30,17 +30,17 @@ The following screenshots provide visual evidence of the searches and findings d
 1. DNS Source IP Analysis: 
 ![DNS source IPs](spl/screenshots/Splunk DNS source IPs.png)
 2. DNS Query Distribution: 
-![DNS query distribution](screenshots/Splunk DNS query distribution.png)
+![DNS query distribution](spl/screenshots/Splunk DNS query distribution.png)
 3. UDP/137 Activity Timeline: 
-![UDP 137 timeline](screenshots/Splunk UDP:137 timeline.png)
+![UDP 137 timeline](spl/screenshots/Splunk UDP:137 timeline.png)
 4. UDP/137 Destination Breakdown: 
-![UDP 137 destinations](screenshots/Splunk UDP:137 destinations.png)
+![UDP 137 destinations](spl/screenshots/Splunk UDP:137 destinations.png)
 5. Raw Suspicious Events: 
-![Raw suspicious events](screenshots/Splunk Raw suspicious events.png)
+![Raw suspicious events](spl/screenshots/Splunk Raw suspicious events.png)
 6. DNS Service Fingerprinting: 
-![DNS fingerprinting](screenshots/Splunk DNS fingerprinting.png)
+![DNS fingerprinting](spl/screenshots/Splunk DNS fingerprinting.png)
 7. DNS Fingerprinting — Additional Evidence: 
-![DNS fingerprinting additional evidence](screenshots/Splunk DNS fingerprinting pt.2.png)
+![DNS fingerprinting additional evidence](spl/screenshots/Splunk DNS fingerprinting pt.2.png)
 
 ## Key outcome
 
