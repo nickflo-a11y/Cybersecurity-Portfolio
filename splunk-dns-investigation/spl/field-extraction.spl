@@ -1,0 +1,9 @@
+# Reusable extraction for the Zeek DNS sample logs.
+# Original Zeek timestamp is extracted separately because Splunk _time
+# reflects ingestion time in this lab.
+
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| eval event_time=strptime(zeek_ts,"%s.%N")
+| eval event_time=strftime(event_time,"%Y-%m-%d %H:%M:%S")
+| table zeek_ts event_time uid src_ip src_port dest_ip dest_port protocol trans_id query qclass qclass_name qtype qtype_name
