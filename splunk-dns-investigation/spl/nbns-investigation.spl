@@ -1,0 +1,49 @@
+# Repeated wildcard/null-byte query pattern over UDP/137.
+# Zeek's DNS-oriented qtype label is not sufficient to prove NBNS;
+# validate protocol interpretation with packet-level evidence.
+
+# 1. Compare the two IPv6 sources
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| eval event_time=strptime(zeek_ts,"%s.%N")
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=137 AND protocol="udp"
+| stats count AS requests dc(dest_ip) AS unique_destinations dc(query) AS unique_queries dc(trans_id) AS unique_transaction_ids values(query) AS query_values values(qtype) AS qtypes values(qtype_name) AS qtype_names by src_ip
+
+# 2. Destination breakdown
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=137 AND protocol="udp"
+| stats count AS requests dc(uid) AS unique_uids by src_ip dest_ip
+| sort src_ip - requests
+
+# 3. Timeline and activity concentration (uses original Zeek timestamp)
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| eval event_epoch=strptime(zeek_ts,"%s.%N")
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=137 AND protocol="udp"
+| bin span=1m event_epoch
+| stats count AS events by src_ip event_epoch
+| eval event_time=strftime(event_epoch,"%Y-%m-%d %H:%M:%S")
+| sort src_ip event_epoch
+
+# 4. Per-destination request intervals
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| eval event_epoch=strptime(zeek_ts,"%s.%N")
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=137 AND protocol="udp"
+| sort 0 src_ip dest_ip event_epoch
+| streamstats current=f last(event_epoch) AS previous_epoch by src_ip dest_ip
+| eval interval_seconds=event_epoch-previous_epoch
+| stats count AS requests avg(interval_seconds) AS average_interval_seconds min(interval_seconds) AS shortest_interval_seconds max(interval_seconds) AS longest_interval_seconds by src_ip dest_ip
+| sort src_ip - requests
+
+# 5. Check whether response fields were populated in these events
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)\\s+(?<rcode>\\S+)\\s+(?<rcode_name>\\S+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=137 AND protocol="udp"
+| stats count AS events values(rcode) AS rcodes values(rcode_name) AS rcode_names by src_ip
