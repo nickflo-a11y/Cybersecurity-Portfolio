@@ -28,7 +28,7 @@ The original Zeek timestamps are from 2012. In this lab, Splunk's `_time` reflec
 The following screenshots provide visual evidence of the searches and findings documented in this investigation.
 
 1. DNS Source IP Analysis: 
-![DNS source IPs](screenshots/Splunk DNS source IPs.png)
+![DNS source IPs](spl/screenshots/Splunk DNS source IPs.png)
 2. DNS Query Distribution: 
 ![DNS query distribution](screenshots/Splunk DNS query distribution.png)
 3. UDP/137 Activity Timeline: 
