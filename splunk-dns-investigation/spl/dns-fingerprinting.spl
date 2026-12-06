@@ -1,0 +1,34 @@
+# version.bind DNS service fingerprinting and TCP/53 count reconciliation.
+
+# 1. Find version.bind requests and response strings.
+# The response fields are extracted from the Zeek DNS log columns.
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)\\s+(?<rcode>\\S+)\\s+(?<rcode_name>\\S+)\\s+[^\\t]+\\s+[^\\t]+\\s+[^\\t]+\\s+[^\\t]+\\s+[^\\t]+\\s+(?<answers>[^\\t]+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=53 AND protocol="tcp" AND query="version.bind"
+| stats count AS requests dc(dest_ip) AS unique_destinations values(rcode) AS rcodes values(rcode_name) AS rcode_names values(answers) AS answers by src_ip
+
+# 2. Enumerate every TCP/53 query name for the two sources.
+# Use this to identify the TCP/53 activity not explained by version.bind.
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=53 AND protocol="tcp"
+| stats count AS events dc(dest_ip) AS unique_destinations values(qclass_name) AS query_classes values(qtype_name) AS query_types by src_ip query
+| sort src_ip - events
+
+# 3. Reconcile TCP/53 totals against version.bind totals.
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=53 AND protocol="tcp"
+| stats count AS tcp53_events count(eval(query="version.bind")) AS version_bind_events by src_ip
+| eval other_tcp53_events=tcp53_events-version_bind_events
+
+# 4. Destination-level version.bind response details.
+index=main sourcetype="DNS Sample Logs"
+| rex field=_raw "^(?<zeek_ts>\\S+)\\s+(?<uid>\\S+)\\s+(?<src_ip>\\S+)\\s+(?<src_port>\\d+)\\s+(?<dest_ip>\\S+)\\s+(?<dest_port>\\d+)\\s+(?<protocol>\\S+)\\s+(?<trans_id>\\d+)\\s+(?<query>\\S+)\\s+(?<qclass>\\d+)\\s+(?<qclass_name>\\S+)\\s+(?<qtype>\\d+)\\s+(?<qtype_name>\\S+)\\s+(?<rcode>\\S+)\\s+(?<rcode_name>\\S+)"
+| where src_ip IN ("2001:dbb:c18:202:20c:29ff:fe41:4be7","2001:dbb:c18:202:20c:29ff:fe93:571e")
+    AND dest_port=53 AND protocol="tcp" AND query="version.bind"
+| stats count AS requests values(rcode_name) AS response_codes values(answers) AS answers by src_ip dest_ip
+| sort src_ip dest_ip
