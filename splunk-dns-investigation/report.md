@@ -9,7 +9,7 @@
 
 ---
 
-## 1. Executive summary
+## 1. Case summary
 
 A review of 422,130 DNS log events identified a high-volume source, `10.10.117.210`, with 75,943 events. The next-highest source, `192.168.202.93`, generated 25,934 events. Additional analysis identified repeated wildcard/null-byte query traffic over UDP/137 from two IPv6 sources, as well as DNS service fingerprinting through `version.bind` TXT queries over TCP/53.
 
