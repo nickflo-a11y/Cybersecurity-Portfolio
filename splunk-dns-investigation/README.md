@@ -39,8 +39,6 @@ The following screenshots provide visual evidence of the searches and findings d
 ![Raw suspicious events](<spl/screenshots/Splunk Raw suspicious events.png>)
 6. DNS Service Fingerprinting: 
 ![DNS fingerprinting](<spl/screenshots/Splunk DNS fingerprinting.png>)
-7. DNS Fingerprinting — Additional Evidence: 
-![DNS fingerprinting additional evidence](<Splunk DNS fingerprinting pt.2.png>)
 
 ## Key outcome
 
